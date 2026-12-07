@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificar certificado · INNERCAP</title>
+  <link rel="stylesheet" href="{% static 'css/innercap.css' %}">
+</head>
+<body>
+<header class="public-top">
+  <img src="{% static 'img/logo.png' %}" alt="INNERCAP">
+  <span class="pill">Consulta pública · Sin inicio de sesión</span>
+</header>
+<main class="public">
+  <h1>Verifica un certificado</h1>
+  <p class="muted">Consulta su validez mediante el folio o accede desde el QR del diploma.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Consultar certificado</h3>
+      <form method="get" action="{% url 'verificar' %}">
+        <label for="folio">Folio de verificación</label>
+        <input id="folio" name="folio" value="{{ codigo }}" required>
+        <small class="muted">Usa solo el folio de verificación del diploma.</small>
+        <button class="btn block">Verificar certificado</button>
+      </form>
+      <hr>
+      <strong>¿Llegaste desde un QR?</strong>
+      <p class="muted">El folio del diploma identifica el certificado para consultar su estado.</p>
+    </div>
+
+    {% if resultado %}
+    <div class="card result {{ resultado }}">
+      {% if resultado == 'valido' %}
+        <p class="muted">Resultado de la consulta</p><h2>Certificado válido</h2>
+        <p>No se divulgan datos del titular.</p>
+        <hr><p class="muted">Emisor</p><h3>INNERCAP SpA</h3>
+      {% elif resultado == 'anulado' %}
+        <p class="muted">Resultado de la consulta</p><h2>Certificado anulado</h2>
+        <p>Este certificado fue anulado por la institución emisora.</p>
+        <hr><p class="muted">Emisor</p><h3>INNERCAP SpA</h3>
+      {% else %}
+        <p class="muted">Resultado de la consulta</p><h2>Certificado no válido</h2>
+        <p>No encontramos un diploma con ese folio. Revisa que esté completo.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <p class="muted">Esta consulta informa el estado del certificado; no acredita la identidad de su titular.</p>
+</main>
+</body>
+</html>
