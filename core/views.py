@@ -2,6 +2,7 @@ import io
 from functools import wraps
 
 import qrcode
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -145,36 +146,89 @@ def diploma_pdf(request, pk):
     w, h = landscape(A4)
     c = canvas.Canvas(buf, pagesize=(w, h))
     teal, ink = HexColor("#0e7584"), HexColor("#1f2d33")
+    gris, linea, fondo = HexColor("#64767d"), HexColor("#dbe5e8"), HexColor("#f1f7f7")
+    m = 50  # margen lateral
+
+    # Barras superior e inferior
     c.setFillColor(teal)
-    c.rect(0, h - 14, w, 14, fill=1, stroke=0)
-    c.rect(0, 0, w, 14, fill=1, stroke=0)
+    c.rect(0, h - 12, w, 12, fill=1, stroke=0)
+    c.rect(0, 0, w, 12, fill=1, stroke=0)
+
+    # Logo y encabezado
+    logo = settings.BASE_DIR / "core" / "static" / "img" / "logo.png"
+    if logo.exists():
+        c.drawImage(str(logo), m, h - 95, width=95, height=50.6, preserveAspectRatio=True)
+    else:
+        c.setFillColor(ink)
+        c.setFont("Helvetica-Bold", 20)
+        c.drawString(m, h - 70, "INNERCAP")
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 10)
+    c.drawRightString(w - m, h - 60, "Capacitación laboral")
+    c.setStrokeColor(linea)
+    c.line(m, h - 105, w - m, h - 105)
+
+    # Título
+    c.setFillColor(gris)
+    c.setFont("Times-Italic", 13)
+    c.drawCentredString(w / 2, h - 135, "Otorga el presente")
     c.setFillColor(ink)
-    c.setFont("Helvetica-Bold", 20)
-    c.drawString(60, h - 70, "INNERCAP")
+    c.setFont("Times-Roman", 42)
+    c.drawCentredString(w / 2, h - 180, "Diploma de capacitación")
+    c.setStrokeColor(teal)
+    c.line(w / 2 - 40, h - 195, w / 2 + 40, h - 195)
+
+    # Cuerpo
+    c.setFillColor(gris)
     c.setFont("Helvetica", 12)
-    c.drawCentredString(w / 2, h - 120, "Otorga el presente")
-    c.setFont("Times-Roman", 40)
-    c.drawCentredString(w / 2, h - 170, "Diploma de capacitación")
-    c.setFont("Helvetica", 12)
-    c.drawCentredString(w / 2, h - 215, "INNERCAP SpA certifica que")
-    c.setFont("Times-Roman", 32)
-    c.drawCentredString(w / 2, h - 260, d.alumno.nombre_completo)
-    c.setFont("Helvetica", 12)
-    c.drawCentredString(w / 2, h - 295, "ha completado satisfactoriamente el programa de capacitación")
+    c.drawCentredString(w / 2, h - 222, "INNERCAP SpA certifica que")
+    c.setFillColor(ink)
+    c.setFont("Times-Roman", 34)
+    c.drawCentredString(w / 2, h - 262, d.alumno.nombre_completo)
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 11)
+    c.drawCentredString(w / 2, h - 290, "ha completado satisfactoriamente el programa de capacitación")
+
+    # Recuadro del curso
+    c.setFillColor(fondo)
+    c.setStrokeColor(linea)
+    c.roundRect(m + 60, h - 345, w - 2 * (m + 60), 40, 6, fill=1, stroke=1)
     c.setFillColor(teal)
-    c.setFont("Helvetica-Bold", 20)
-    c.drawCentredString(w / 2, h - 335, d.curso.nombre_curso)
-    c.setFillColor(ink)
-    c.setFont("Helvetica", 12)
-    c.drawCentredString(w / 2, h - 365, f"con una duración de {d.curso.horas_cronologicas} horas cronológicas.")
+    c.setFont("Helvetica-Bold", 18)
+    c.drawCentredString(w / 2, h - 331, d.curso.nombre_curso)
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 11)
+    c.drawCentredString(w / 2, h - 368,
+                        f"con una duración de {d.curso.horas_cronologicas} horas cronológicas.")
+
+    # Fecha, folio y firma
     fecha = timezone.localtime(d.fecha_emision).strftime("%d/%m/%Y")
-    c.drawString(60, 165, f"Santiago de Chile, {fecha}")
-    c.setFont("Helvetica-Bold", 12)
-    c.drawString(60, 145, f"Folio interno: {d.folio_unico}")
-    c.drawImage(ImageReader(img), 60, 35, 90, 90)
+    c.setStrokeColor(linea)
+    c.line(m, 185, w - m, 185)
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 11)
+    c.drawString(m, 160, f"Santiago de Chile, {fecha}")
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 11)
+    c.drawString(m, 140, f"Folio interno: {d.folio_unico}")
+    c.setStrokeColor(teal)
+    c.line(w - m - 170, 165, w - m, 165)
+    c.drawCentredString(w - m - 85, 150, "Dirección académica")
+    c.setFillColor(gris)
     c.setFont("Helvetica", 9)
-    c.drawString(165, 95, f"Folio de verificación: {d.hash_seguridad}")
-    c.drawString(165, 82, "Solo muestra emisor y estado. No expone datos personales.")
+    c.drawCentredString(w - m - 85, 136, "INNERCAP SpA")
+
+    # QR y folio de verificación
+    c.setStrokeColor(linea)
+    c.line(m, 118, w - m, 118)
+    c.drawImage(ImageReader(img), m, 30, 80, 80)
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(m + 95, 80, f"Folio de verificación: {d.hash_seguridad}")
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 9)
+    c.drawString(m + 95, 66, "Solo muestra emisor y estado. No expone datos personales.")
+
     c.showPage()
     c.save()
     return HttpResponse(buf.getvalue(), content_type="application/pdf",
