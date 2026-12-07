@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Panel principal</h1><p class="muted">Una visión general de tu gestión institucional, sin perder de vista lo importante.</p></div>
+  <a class="btn" href="{% url 'emitir' %}">+ Emitir diploma</a>
+</div>
+
+<div class="grid3">
+  <div class="card"><span class="muted">Alumnos registrados</span><div class="kpi">{{ n_alumnos }}</div><span class="muted">Base de alumnos de la institución</span></div>
+  <div class="card"><span class="muted">Cursos registrados</span><div class="kpi">{{ n_cursos }}</div><span class="muted">{{ horas }} horas cronológicas en el catálogo</span></div>
+  <div class="card"><span class="muted">Diplomas emitidos</span><div class="kpi">{{ n_diplomas }}</div><span class="muted">{{ validos }} válidos · {{ anulados }} anulado{{ anulados|pluralize }}</span></div>
+</div>
+
+<h2>¿Qué necesitas hacer?</h2>
+<div class="grid3">
+  <div class="card"><h3>Registrar un alumno</h3><p class="muted">Agrega sus datos para futuras emisiones.</p><a href="{% url 'alumno_nuevo' %}">→ Ir a alumnos</a></div>
+  <div class="card"><h3>Administrar cursos</h3><p class="muted">Revisa nombres y horas cronológicas.</p><a href="{% url 'cursos' %}">→ Ir a cursos</a></div>
+  <div class="card"><h3>Emitir un diploma</h3><p class="muted">Selecciona, revisa y prepara el documento.</p><a href="{% url 'emitir' %}">→ Nueva emisión</a></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="page-head"><h3>Últimos diplomas</h3><a href="{% url 'historial' %}">→ Ver historial</a></div>
+    <table>
+      <thead><tr><th>Folio</th><th>Alumno</th><th>Curso</th><th>Estado</th></tr></thead>
+      <tbody>
+      {% for d in ultimos %}
+        <tr><td>{{ d.folio_unico }}</td><td>{{ d.alumno.nombre_completo }}</td><td>{{ d.curso.nombre_curso }}</td>
+            <td><span class="badge {% if d.es_valido %}ok{% else %}bad{% endif %}">{{ d.estado }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">Aún no hay diplomas emitidos.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Certificados al día</h3>
+    <p><span class="badge ok">Válidos</span> <strong style="float:right;font-size:1.6rem">{{ validos }}</strong></p>
+    <p><span class="badge bad">Anulados</span> <strong style="float:right;font-size:1.6rem">{{ anulados }}</strong></p>
+    <hr>
+    <p class="muted">La consulta pública muestra solo el emisor y el estado del certificado, sin datos del titular.</p>
+  </div>
+</div>
+{% endblock %}

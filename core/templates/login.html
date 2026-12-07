@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · INNERCAP</title>
+  <link rel="stylesheet" href="{% static 'css/innercap.css' %}">
+</head>
+<body>
+<div class="login">
+  <section class="login-left">
+    <img class="logo" src="{% static 'img/logo.png' %}" alt="INNERCAP">
+    <p class="muted">GESTIÓN Y CERTIFICACIÓN</p>
+    <h2>Tu gestión, clara.<br>Cada logro, respaldado.</h2>
+    <p>Una plataforma para organizar alumnos y cursos, emitir diplomas y consultar su validez en un solo lugar.</p>
+  </section>
+  <section class="login-right">
+    <h1>Bienvenido a INNERCAP</h1>
+    <p class="muted">Ingresa con tu cuenta institucional para gestionar alumnos, cursos y diplomas.</p>
+    {% if form.errors %}
+      <div class="alert error"><strong>No pudimos iniciar sesión</strong><br>El usuario o la contraseña no coinciden. Revisa tus datos y vuelve a intentarlo.</div>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="id_username">Usuario o correo electrónico</label>
+      <input id="id_username" name="username" autofocus required>
+      <label for="id_password">Contraseña</label>
+      <input id="id_password" type="password" name="password" required>
+      <button class="btn block">→ Ingresar</button>
+    </form>
+    <p class="muted">Si no recuerdas tus datos de acceso, contacta a la persona administradora de tu institución.</p>
+    <hr>
+    <h3>¿Necesitas verificar un certificado?</h3>
+    <p class="muted">La consulta pública no requiere una cuenta ni iniciar sesión.</p>
+    <a class="btn btn-outline block" href="{% url 'verificar' %}">Verificar certificado</a>
+  </section>
+</div>
+</body>
+</html>
