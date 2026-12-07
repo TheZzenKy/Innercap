@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}INNERCAP · Gestión y certificación{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/innercap.css' %}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <img class="logo" src="{% static 'img/logo.png' %}" alt="INNERCAP">
+    <p class="nav-title">GESTIÓN INSTITUCIONAL</p>
+    <nav>
+      <a href="{% url 'panel' %}" class="{% if request.resolver_match.url_name == 'panel' %}active{% endif %}">Panel principal</a>
+      <a href="{% url 'alumnos' %}" class="{% if 'alumno' in request.resolver_match.url_name %}active{% endif %}">Alumnos</a>
+      <a href="{% url 'cursos' %}" class="{% if 'curso' in request.resolver_match.url_name %}active{% endif %}">Cursos</a>
+      <a href="{% url 'emitir' %}" class="{% if request.resolver_match.url_name == 'emitir' %}active{% endif %}">Emitir diploma</a>
+      <a href="{% url 'historial' %}" class="{% if request.resolver_match.url_name == 'historial' %}active{% endif %}">Historial</a>
+    </nav>
+    <p class="nav-title">ACCESO PÚBLICO</p>
+    <a href="{% url 'verificar' %}" target="_blank">Verificar certificado ↗</a>
+    <div class="user">
+      <strong>{{ request.user.get_full_name|default:request.user.username }}</strong><br>
+      <span class="muted">{% if request.user.is_superuser %}Administrador{% else %}Operador{% endif %}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Cerrar sesión</button></form>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar"><span>Plataforma de gestión y certificación</span><span>{% now "j \d\e F \d\e Y" %}</span></header>
+    <section class="content">
+      {% for m in messages %}<div class="alert {{ m.tags }}">{{ m }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+</body>
+</html>
