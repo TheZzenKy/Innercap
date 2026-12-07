@@ -1,3 +1,6 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from .models import Administrador, Alumno, Curso, Diploma
 
-# Register your models here.
+admin.site.register(Administrador, UserAdmin)
+admin.site.register([Alumno, Curso, Diploma])
