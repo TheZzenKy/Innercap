@@ -16,7 +16,12 @@
       <tr>
         <td data-label="Curso">{{ c.nombre_curso }}</td>
         <td data-label="Horas">{{ c.horas_cronologicas }} h</td>
-        <td class="acciones"><a href="{% url 'curso_editar' c.pk %}">Editar</a></td>
+        <td class="acciones">
+          <a href="{% url 'curso_editar' c.pk %}">Editar</a>
+          <form method="post" action="{% url 'curso_eliminar' c.pk %}" onsubmit="return confirm('¿Eliminar el curso {{ c.nombre_curso|escapejs }}? Esta acción no se puede deshacer.')">
+            {% csrf_token %}<button class="link-danger">Eliminar</button>
+          </form>
+        </td>
       </tr>
     {% empty %}<tr><td colspan="3" class="muted">Sin resultados.</td></tr>{% endfor %}
     </tbody>

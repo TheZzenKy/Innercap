@@ -4,7 +4,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q, Sum
+from django.db.models import ProtectedError, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -72,6 +72,16 @@ def _formulario(request, Form, Model, pk, titulo, volver, msg):
     return render(request, "form.html", {"form": form, "titulo": titulo, "volver": volver})
 
 
+def _eliminar(request, Model, pk, volver, nombre):
+    obj = get_object_or_404(Model, pk=pk)
+    try:
+        obj.delete()
+        messages.success(request, f"{nombre} eliminado.")
+    except ProtectedError:
+        messages.error(request, f"No se puede eliminar: tiene diplomas emitidos asociados.")
+    return redirect(volver)
+
+
 @emisor_requerido
 def alumnos(request):
     q = request.GET.get("q", "").strip()
@@ -88,6 +98,12 @@ def alumno_form(request, pk=None):
 
 
 @emisor_requerido
+@require_POST
+def alumno_eliminar(request, pk):
+    return _eliminar(request, Alumno, pk, "alumnos", "Alumno")
+
+
+@emisor_requerido
 def cursos(request):
     q = request.GET.get("q", "").strip()
     qs = Curso.objects.filter(nombre_curso__icontains=q) if q else Curso.objects.all()
@@ -98,6 +114,12 @@ def cursos(request):
 def curso_form(request, pk=None):
     return _formulario(request, CursoForm, Curso, pk,
                        "Editar curso" if pk else "Nuevo curso", "cursos", "Curso guardado.")
+
+
+@emisor_requerido
+@require_POST
+def curso_eliminar(request, pk):
+    return _eliminar(request, Curso, pk, "cursos", "Curso")
 
 
 # ---------- Emisión ----------

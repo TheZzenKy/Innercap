@@ -17,7 +17,12 @@
         <td data-label="RUT">{{ a.rut }}</td>
         <td data-label="Nombre">{{ a.nombre_completo }}</td>
         <td data-label="Correo">{{ a.correo }}</td>
-        <td class="acciones"><a href="{% url 'alumno_editar' a.pk %}">Editar</a></td>
+        <td class="acciones">
+          <a href="{% url 'alumno_editar' a.pk %}">Editar</a>
+          <form method="post" action="{% url 'alumno_eliminar' a.pk %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre_completo|escapejs }}? Esta acción no se puede deshacer.')">
+            {% csrf_token %}<button class="link-danger">Eliminar</button>
+          </form>
+        </td>
       </tr>
     {% empty %}<tr><td colspan="4" class="muted">Sin resultados.</td></tr>{% endfor %}
     </tbody>

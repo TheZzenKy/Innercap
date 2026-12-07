@@ -196,3 +196,6 @@ th{font-size:.8rem;color:var(--muted)}
 .dip-fecha{position:absolute;left:16%;top:80.5%;font-size:1.3cqw}
 .dip-fecha small{display:block;font-family:Arial,Helvetica,sans-serif;font-size:.9cqw;color:#555}
 .dip-qr{position:absolute;right:13%;bottom:9%;width:8cqw;height:8cqw;border:.15cqw dashed #999;display:grid;place-items:center;color:#999;font-size:1.4cqw;font-family:Arial,sans-serif}
+.acciones{display:flex;align-items:center;gap:1rem}
+.acciones form{margin:0}
+@media(min-width:801px){td.acciones{display:table-cell}td.acciones form{display:inline;margin-left:.8rem}}
