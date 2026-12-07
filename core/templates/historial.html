@@ -11,8 +11,8 @@
   </select>
   <button class="btn btn-outline">Filtrar</button>
 </form>
-<div class="card">
-  <table class="tabla-resp">
+<div class="card card-table">
+  <table class="stack">
     <thead><tr><th>Folio</th><th>Alumno</th><th>Curso</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
     <tbody>
     {% for d in diplomas %}
@@ -22,11 +22,11 @@
         <td data-label="Curso">{{ d.curso.nombre_curso }}</td>
         <td data-label="Fecha">{{ d.fecha_emision|date:"d/m/Y" }}</td>
         <td data-label="Estado"><span class="badge {% if d.es_valido %}ok{% else %}bad{% endif %}">{{ d.estado }}</span></td>
-        <td data-label="Acciones" class="acciones">
+        <td class="acciones">
           <a href="{% url 'diploma_pdf' d.pk %}" target="_blank">Ver / descargar</a>
           {% if request.user.is_superuser and d.es_valido %}
-            <form class="inline-form" method="post" action="{% url 'anular' d.pk %}" onsubmit="return confirm('¿Anular este diploma?')">
-              {% csrf_token %}<button class="link-danger">· Anular</button>
+            <form method="post" action="{% url 'anular' d.pk %}" onsubmit="return confirm('¿Anular este diploma?')">
+              {% csrf_token %}<button class="link-danger">Anular</button>
             </form>
           {% endif %}
         </td>

@@ -8,12 +8,17 @@
   <input name="q" value="{{ q }}" placeholder="Buscar por nombre, RUT o correo">
   <button class="btn btn-outline">Buscar</button>
 </form>
-<div class="card">
-  <table>
+<div class="card card-table">
+  <table class="stack">
     <thead><tr><th>RUT</th><th>Nombre completo</th><th>Correo</th><th></th></tr></thead>
     <tbody>
     {% for a in alumnos %}
-      <tr><td>{{ a.rut }}</td><td>{{ a.nombre_completo }}</td><td>{{ a.correo }}</td><td><a href="{% url 'alumno_editar' a.pk %}">Editar</a></td></tr>
+      <tr>
+        <td data-label="RUT">{{ a.rut }}</td>
+        <td data-label="Nombre">{{ a.nombre_completo }}</td>
+        <td data-label="Correo">{{ a.correo }}</td>
+        <td class="acciones"><a href="{% url 'alumno_editar' a.pk %}">Editar</a></td>
+      </tr>
     {% empty %}<tr><td colspan="4" class="muted">Sin resultados.</td></tr>{% endfor %}
     </tbody>
   </table>
