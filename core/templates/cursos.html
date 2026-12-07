@@ -9,11 +9,15 @@
   <button class="btn btn-outline">Buscar</button>
 </form>
 <div class="card">
-  <table>
+  <table class="tabla-resp">
     <thead><tr><th>Curso</th><th>Horas cronológicas</th><th></th></tr></thead>
     <tbody>
     {% for c in cursos %}
-      <tr><td>{{ c.nombre_curso }}</td><td>{{ c.horas_cronologicas }} h</td><td><a href="{% url 'curso_editar' c.pk %}">Editar</a></td></tr>
+      <tr>
+        <td data-label="Curso">{{ c.nombre_curso }}</td>
+        <td data-label="Horas">{{ c.horas_cronologicas }} h</td>
+        <td data-label="Acciones" class="acciones"><a href="{% url 'curso_editar' c.pk %}">Editar</a></td>
+      </tr>
     {% empty %}<tr><td colspan="3" class="muted">Sin resultados.</td></tr>{% endfor %}
     </tbody>
   </table>

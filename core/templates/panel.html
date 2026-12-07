@@ -20,21 +20,25 @@
 
 <div class="grid2">
   <div class="card">
-    <div class="page-head"><h3>Últimos diplomas</h3><a href="{% url 'historial' %}">→ Ver historial</a></div>
-    <table>
+    <div class="card-head"><h3>Últimos diplomas</h3><a href="{% url 'historial' %}">→ Ver historial</a></div>
+    <table class="tabla-resp">
       <thead><tr><th>Folio</th><th>Alumno</th><th>Curso</th><th>Estado</th></tr></thead>
       <tbody>
       {% for d in ultimos %}
-        <tr><td>{{ d.folio_unico }}</td><td>{{ d.alumno.nombre_completo }}</td><td>{{ d.curso.nombre_curso }}</td>
-            <td><span class="badge {% if d.es_valido %}ok{% else %}bad{% endif %}">{{ d.estado }}</span></td></tr>
+        <tr>
+          <td data-label="Folio">{{ d.folio_unico }}</td>
+          <td data-label="Alumno">{{ d.alumno.nombre_completo }}</td>
+          <td data-label="Curso">{{ d.curso.nombre_curso }}</td>
+          <td data-label="Estado"><span class="badge {% if d.es_valido %}ok{% else %}bad{% endif %}">{{ d.estado }}</span></td>
+        </tr>
       {% empty %}<tr><td colspan="4" class="muted">Aún no hay diplomas emitidos.</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
   <div class="card">
     <h3>Certificados al día</h3>
-    <p><span class="badge ok">Válidos</span> <strong style="float:right;font-size:1.6rem">{{ validos }}</strong></p>
-    <p><span class="badge bad">Anulados</span> <strong style="float:right;font-size:1.6rem">{{ anulados }}</strong></p>
+    <div class="fila-kpi"><span class="badge ok">Válidos</span><strong>{{ validos }}</strong></div>
+    <div class="fila-kpi"><span class="badge bad">Anulados</span><strong>{{ anulados }}</strong></div>
     <hr>
     <p class="muted">La consulta pública muestra solo el emisor y el estado del certificado, sin datos del titular.</p>
   </div>

@@ -22,10 +22,10 @@
     {% if alumno and curso %}
       <hr>
       <h4>RESUMEN PARA REVISIÓN</h4>
-      <p class="muted">RUT del destinatario<br><strong style="color:#1f2d33">{{ alumno.rut }}</strong></p>
-      <p class="muted">Horas cronológicas<br><strong style="color:#1f2d33">{{ curso.horas_cronologicas }} horas</strong></p>
-      <p class="muted">Fecha de emisión<br><strong style="color:#1f2d33">{% now "d/m/Y" %}</strong></p>
-      <p class="muted">Folio único<br><strong style="color:#1f2d33">{{ folio }}</strong></p>
+      <p class="dato">RUT del destinatario<strong>{{ alumno.rut }}</strong></p>
+      <p class="dato">Horas cronológicas<strong>{{ curso.horas_cronologicas }} horas</strong></p>
+      <p class="dato">Fecha de emisión<strong>{% now "d/m/Y" %}</strong></p>
+      <p class="dato">Folio único<strong>{{ folio }}</strong></p>
       <form method="post">{% csrf_token %}
         <input type="hidden" name="alumno" value="{{ alumno.pk }}">
         <input type="hidden" name="curso" value="{{ curso.pk }}">
@@ -51,7 +51,7 @@
     {% else %}
       <div class="card muted">Selecciona un alumno y un curso para ver la vista previa.</div>
     {% endif %}
-    <p class="alert" style="margin-top:1rem">La consulta pública muestra solo el emisor y el estado. No identifica al titular ni permite descargar el diploma.</p>
+    <p class="alert nota">La consulta pública muestra solo el emisor y el estado. No identifica al titular ni permite descargar el diploma.</p>
   </div>
 </div>
 {% endblock %}
