@@ -50,6 +50,9 @@ class Diploma(models.Model):
     curso = models.ForeignKey(Curso, on_delete=models.PROTECT)
     admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     fecha_emision = models.DateTimeField(default=timezone.now)
+    fecha_inicio = models.DateField(default=timezone.localdate)
+    fecha_termino = models.DateField(default=timezone.localdate)
+    asistencia = models.PositiveSmallIntegerField(default=100)
     hash_seguridad = models.CharField(max_length=255, unique=True, default=generar_hash, editable=False)
     estado = models.CharField(max_length=20, choices=ESTADOS, default=VALIDO)
 

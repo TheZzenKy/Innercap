@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <h1>Emitir diploma</h1>
-<p class="muted">Selecciona al alumno y el curso. Revisa la información antes de generar el diploma.</p>
+<p class="muted">Selecciona al alumno, el curso y las fechas. Revisa la información antes de generar el diploma.</p>
 
 <div class="grid-emit">
   <div class="card">
@@ -17,18 +17,27 @@
         <option value="">Selecciona un curso…</option>
         {% for c in cursos %}<option value="{{ c.pk }}" {% if curso.pk == c.pk %}selected{% endif %}>{{ c.nombre_curso }}</option>{% endfor %}
       </select>
+      <label>Fecha de inicio del curso</label>
+      <input type="date" name="fecha_inicio" value="{{ ini|date:'Y-m-d' }}" onchange="this.form.submit()">
+      <label>Fecha de término del curso</label>
+      <input type="date" name="fecha_termino" value="{{ fin|date:'Y-m-d' }}" onchange="this.form.submit()">
+      <label>Asistencia (%)</label>
+      <input type="number" name="asistencia" min="0" max="100" value="{{ asistencia }}" onchange="this.form.submit()">
     </form>
 
     {% if alumno and curso %}
       <hr>
       <h4>RESUMEN PARA REVISIÓN</h4>
-      <p class="dato">RUT del destinatario<strong>{{ alumno.rut }}</strong></p>
-      <p class="dato">Horas cronológicas<strong>{{ curso.horas_cronologicas }} horas</strong></p>
-      <p class="dato">Fecha de emisión<strong>{% now "d/m/Y" %}</strong></p>
-      <p class="dato">Folio único<strong>{{ folio }}</strong></p>
+      <p class="muted">RUT del destinatario<br><strong style="color:#1f2d33">{{ alumno.rut }}</strong></p>
+      <p class="muted">Horas cronológicas<br><strong style="color:#1f2d33">{{ curso.horas_cronologicas }} horas</strong></p>
+      <p class="muted">Fecha de emisión<br><strong style="color:#1f2d33">{{ hoy|date:"d/m/Y" }}</strong></p>
+      <p class="muted">Folio único<br><strong style="color:#1f2d33">{{ folio }}</strong></p>
       <form method="post">{% csrf_token %}
         <input type="hidden" name="alumno" value="{{ alumno.pk }}">
         <input type="hidden" name="curso" value="{{ curso.pk }}">
+        <input type="hidden" name="fecha_inicio" value="{{ ini|date:'Y-m-d' }}">
+        <input type="hidden" name="fecha_termino" value="{{ fin|date:'Y-m-d' }}">
+        <input type="hidden" name="asistencia" value="{{ asistencia }}">
         <button class="btn block">Generar PDF + QR</button>
       </form>
     {% endif %}
@@ -37,21 +46,29 @@
   <div>
     <h3>Vista previa del diploma</h3>
     {% if alumno and curso %}
-      <div class="diploma">
-        <p class="muted">Otorga el presente</p>
-        <h2>Diploma de capacitación</h2>
-        <p class="muted">INNERCAP SpA certifica que</p>
-        <p class="nombre">{{ alumno.nombre_completo }}</p>
-        <p class="muted">ha completado satisfactoriamente el programa de capacitación</p>
-        <div class="curso">{{ curso.nombre_curso }}</div>
-        <p class="muted">con una duración de {{ curso.horas_cronologicas }} horas cronológicas.</p>
-        <p><strong>Folio interno: {{ folio }}</strong></p>
-        <p class="muted">El QR con el folio de verificación se genera al emitir.</p>
+      <div class="dip">
+        <div class="dip-f1"></div>
+        <div class="dip-f2"></div>
+        <span class="dip-orn top"></span><span class="dip-orn bottom"></span>
+        <span class="dip-orn left"></span><span class="dip-orn right"></span>
+
+        {% load static %}
+        <img class="dip-logo" src="{% static 'img/logo_diploma.png' %}" alt="INNERCAP">
+        <div class="dip-head">
+          <em>Otorga a</em>
+          <div class="dip-nombre">{{ alumno.nombre_completo|upper }}</div>
+          <div class="dip-rut">RUT: {{ alumno.rut }}</div>
+        </div>
+        <p class="dip-texto">El presente certificado por su participación en el curso, “<strong>{{ curso.nombre_curso|upper }}</strong>” con una duración de {{ curso.horas_cronologicas }} horas cronológicas, realizado {{ texto_fechas }}, en la ciudad de Antofagasta, cumpliendo un {{ asistencia }}% de asistencia.</p>
+        <div class="dip-firma"><span></span><strong>Leónidas Salvatierra Narváez</strong><strong>Director ejecutivo</strong></div>
+        <div class="dip-fecha"><strong>Antofagasta {{ hoy|date:"d \d\e F \d\e\l Y" }}</strong><small>Folio interno: {{ folio }}</small></div>
+        <div class="dip-qr">QR</div>
       </div>
+      <p class="muted"><small>El QR y el folio de verificación se generan al emitir.</small></p>
     {% else %}
       <div class="card muted">Selecciona un alumno y un curso para ver la vista previa.</div>
     {% endif %}
-    <p class="alert nota">La consulta pública muestra solo el emisor y el estado. No identifica al titular ni permite descargar el diploma.</p>
+    <p class="alert" style="margin-top:1rem">La consulta pública muestra solo el emisor y el estado. No identifica al titular ni permite descargar el diploma.</p>
   </div>
 </div>
 {% endblock %}

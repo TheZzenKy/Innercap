@@ -1,8 +1,6 @@
-import io
+from datetime import date
 from functools import wraps
 
-import qrcode
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -12,13 +10,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from reportlab.lib.colors import HexColor
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.utils import ImageReader
-from reportlab.pdfgen import canvas
 
+from .diploma_pdf import generar_pdf
 from .forms import AlumnoForm, CursoForm
 from .models import Alumno, Curso, Diploma
+from .utils import rango_fechas
 
 
 # ---------- RBAC ----------
@@ -34,6 +30,20 @@ def emisor_requerido(vista):
             raise PermissionDenied
         return vista(request, *args, **kwargs)
     return login_required(envoltura)
+
+
+def _fecha(valor, defecto):
+    try:
+        return date.fromisoformat(valor)
+    except (TypeError, ValueError):
+        return defecto
+
+
+def _asistencia(valor):
+    try:
+        return max(0, min(100, int(valor)))
+    except (TypeError, ValueError):
+        return 100
 
 
 # ---------- Panel ----------
@@ -93,18 +103,36 @@ def curso_form(request, pk=None):
 # ---------- Emisión ----------
 @emisor_requerido
 def emitir(request):
+    hoy = timezone.localdate()
     if request.method == "POST":
         alumno = get_object_or_404(Alumno, pk=request.POST.get("alumno"))
         curso = get_object_or_404(Curso, pk=request.POST.get("curso"))
-        d = Diploma.objects.create(alumno=alumno, curso=curso, admin=request.user)
+        ini = _fecha(request.POST.get("fecha_inicio"), hoy)
+        fin = _fecha(request.POST.get("fecha_termino"), ini)
+        if fin < ini:
+            messages.error(request, "La fecha de término no puede ser anterior a la de inicio.")
+            return redirect(f"{reverse('emitir')}?alumno={alumno.pk}&curso={curso.pk}")
+        d = Diploma.objects.create(alumno=alumno, curso=curso, admin=request.user,
+                                   fecha_inicio=ini, fecha_termino=fin,
+                                   asistencia=_asistencia(request.POST.get("asistencia")))
         messages.success(request, f"Diploma {d.folio_unico} emitido. Ya puedes descargar el PDF.")
         return redirect("historial")
+
+    ini = _fecha(request.GET.get("fecha_inicio"), hoy)
+    fin = _fecha(request.GET.get("fecha_termino"), ini)
+    if fin < ini:
+        fin = ini
     ctx = {
         "alumnos": Alumno.objects.all(),
         "cursos": Curso.objects.all(),
         "alumno": Alumno.objects.filter(pk=request.GET.get("alumno") or None).first(),
         "curso": Curso.objects.filter(pk=request.GET.get("curso") or None).first(),
         "folio": Diploma.siguiente_folio(),
+        "ini": ini,
+        "fin": fin,
+        "asistencia": _asistencia(request.GET.get("asistencia")),
+        "texto_fechas": rango_fechas(ini, fin),
+        "hoy": hoy,
     }
     return render(request, "emitir.html", ctx)
 
@@ -138,100 +166,14 @@ def anular(request, pk):
 def diploma_pdf(request, pk):
     d = get_object_or_404(Diploma.objects.select_related("alumno", "curso"), pk=pk)
     url = request.build_absolute_uri(reverse("verificar_hash", args=[d.hash_seguridad]))
-    img = io.BytesIO()
-    qrcode.make(url).save(img)
-    img.seek(0)
-
-    buf = io.BytesIO()
-    w, h = landscape(A4)
-    c = canvas.Canvas(buf, pagesize=(w, h))
-    teal, ink = HexColor("#0e7584"), HexColor("#1f2d33")
-    gris, linea, fondo = HexColor("#64767d"), HexColor("#dbe5e8"), HexColor("#f1f7f7")
-    m = 50  # margen lateral
-
-    # Barras superior e inferior
-    c.setFillColor(teal)
-    c.rect(0, h - 12, w, 12, fill=1, stroke=0)
-    c.rect(0, 0, w, 12, fill=1, stroke=0)
-
-    # Logo y encabezado
-    logo = settings.BASE_DIR / "core" / "static" / "img" / "logo.png"
-    if logo.exists():
-        c.drawImage(str(logo), m, h - 95, width=95, height=50.6, preserveAspectRatio=True)
-    else:
-        c.setFillColor(ink)
-        c.setFont("Helvetica-Bold", 20)
-        c.drawString(m, h - 70, "INNERCAP")
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 10)
-    c.drawRightString(w - m, h - 60, "Capacitación laboral")
-    c.setStrokeColor(linea)
-    c.line(m, h - 105, w - m, h - 105)
-
-    # Título
-    c.setFillColor(gris)
-    c.setFont("Times-Italic", 13)
-    c.drawCentredString(w / 2, h - 135, "Otorga el presente")
-    c.setFillColor(ink)
-    c.setFont("Times-Roman", 42)
-    c.drawCentredString(w / 2, h - 180, "Diploma de capacitación")
-    c.setStrokeColor(teal)
-    c.line(w / 2 - 40, h - 195, w / 2 + 40, h - 195)
-
-    # Cuerpo
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 12)
-    c.drawCentredString(w / 2, h - 222, "INNERCAP SpA certifica que")
-    c.setFillColor(ink)
-    c.setFont("Times-Roman", 34)
-    c.drawCentredString(w / 2, h - 262, d.alumno.nombre_completo)
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 11)
-    c.drawCentredString(w / 2, h - 290, "ha completado satisfactoriamente el programa de capacitación")
-
-    # Recuadro del curso
-    c.setFillColor(fondo)
-    c.setStrokeColor(linea)
-    c.roundRect(m + 60, h - 345, w - 2 * (m + 60), 40, 6, fill=1, stroke=1)
-    c.setFillColor(teal)
-    c.setFont("Helvetica-Bold", 18)
-    c.drawCentredString(w / 2, h - 331, d.curso.nombre_curso)
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 11)
-    c.drawCentredString(w / 2, h - 368,
-                        f"con una duración de {d.curso.horas_cronologicas} horas cronológicas.")
-
-    # Fecha, folio y firma
-    fecha = timezone.localtime(d.fecha_emision).strftime("%d/%m/%Y")
-    c.setStrokeColor(linea)
-    c.line(m, 185, w - m, 185)
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 11)
-    c.drawString(m, 160, f"Santiago de Chile, {fecha}")
-    c.setFillColor(ink)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawString(m, 140, f"Folio interno: {d.folio_unico}")
-    c.setStrokeColor(teal)
-    c.line(w - m - 170, 165, w - m, 165)
-    c.drawCentredString(w - m - 85, 150, "Dirección académica")
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 9)
-    c.drawCentredString(w - m - 85, 136, "INNERCAP SpA")
-
-    # QR y folio de verificación
-    c.setStrokeColor(linea)
-    c.line(m, 118, w - m, 118)
-    c.drawImage(ImageReader(img), m, 30, 80, 80)
-    c.setFillColor(ink)
-    c.setFont("Helvetica-Bold", 9)
-    c.drawString(m + 95, 80, f"Folio de verificación: {d.hash_seguridad}")
-    c.setFillColor(gris)
-    c.setFont("Helvetica", 9)
-    c.drawString(m + 95, 66, "Solo muestra emisor y estado. No expone datos personales.")
-
-    c.showPage()
-    c.save()
-    return HttpResponse(buf.getvalue(), content_type="application/pdf",
+    pdf = generar_pdf(
+        nombre=d.alumno.nombre_completo, rut=d.alumno.rut,
+        curso=d.curso.nombre_curso, horas=d.curso.horas_cronologicas,
+        fecha_inicio=d.fecha_inicio, fecha_termino=d.fecha_termino,
+        asistencia=d.asistencia, fecha_emision=timezone.localtime(d.fecha_emision).date(),
+        folio=d.folio_unico, hash_seguridad=d.hash_seguridad, url_verificacion=url,
+    )
+    return HttpResponse(pdf, content_type="application/pdf",
                         headers={"Content-Disposition": f'inline; filename="{d.folio_unico}.pdf"'})
 
 

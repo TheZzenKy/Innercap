@@ -174,3 +174,25 @@ th{font-size:.8rem;color:var(--muted)}
   table.stack td[colspan]{display:block;text-align:left}
   table.stack td[colspan]::before{display:none}
 }
+
+/* ---------- Diploma (vista previa según mockup) ---------- */
+.dip{position:relative;container-type:inline-size;aspect-ratio:797/598;background:#e6e6e6;color:#000;font-family:"Times New Roman",Times,serif;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.dip-f1{position:absolute;inset:6% 4.2%;border:.2cqw solid #000;background:#fff}
+.dip-f2{position:absolute;inset:7.4% 5.4%;border:1.1cqw solid #8f8f8f;box-shadow:0 0 0 .2cqw #000 inset,0 0 0 .2cqw #000;background:#fff}
+.dip-orn{position:absolute;width:6.8cqw;height:7cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 56'%3E%3Cg%3E%3Cpath d='M0 0h9v56L0 48z' fill='%23ccc'/%3E%3Cpath d='M9 0h9v48L9 56z' fill='%238f8f8f'/%3E%3Cpath d='M18 0h9v56l-9-8z' fill='%23ccc'/%3E%3Cpath d='M27 0h9v48l-9 8z' fill='%238f8f8f'/%3E%3Cpath d='M36 0h9v56l-9-8z' fill='%23ccc'/%3E%3Cpath d='M45 0h9v48l-9 8z' fill='%238f8f8f'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/100% 100%}
+.dip-orn.top{left:50%;top:0;transform:translateX(-50%)}
+.dip-orn.bottom{left:50%;bottom:0;transform:translateX(-50%) rotate(180deg)}
+.dip-orn.left{left:-1.4cqw;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.dip-orn.right{right:-1.4cqw;top:50%;transform:translateY(-50%) rotate(90deg)}
+.dip-logo{position:absolute;left:14%;top:18%;width:18.5%}
+.dip-head{position:absolute;left:0;right:0;top:30.5%;text-align:center}
+.dip-head em{font-size:1.3cqw}
+.dip-nombre{font-weight:700;font-size:3cqw;line-height:1.2}
+.dip-rut{font-family:Arial,Helvetica,sans-serif;font-size:1.5cqw}
+.dip-texto{position:absolute;left:11%;right:9%;top:47%;margin:0;text-align:justify;font-size:1.5cqw;line-height:1.45}
+.dip-firma{position:absolute;left:63.4%;width:21.6%;top:65%;text-align:center;font-size:1.2cqw;line-height:1.5}
+.dip-firma span{display:block;border-top:.4cqw solid #000;margin-bottom:.4cqw}
+.dip-firma strong{display:block}
+.dip-fecha{position:absolute;left:16%;top:80.5%;font-size:1.3cqw}
+.dip-fecha small{display:block;font-family:Arial,Helvetica,sans-serif;font-size:.9cqw;color:#555}
+.dip-qr{position:absolute;right:13%;bottom:9%;width:8cqw;height:8cqw;border:.15cqw dashed #999;display:grid;place-items:center;color:#999;font-size:1.4cqw;font-family:Arial,sans-serif}
