@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+<div class="card form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {% for f in form %}
+      <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+      {{ f }}
+      {% for e in f.errors %}<small class="error-text">{{ e }}</small>{% endfor %}
+    {% endfor %}
+    <div class="actions">
+      <button class="btn">Guardar</button>
+      <a class="btn btn-outline" href="{% url volver %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

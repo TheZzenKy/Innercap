@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Gestión de cursos</h1><p class="muted">Catálogo de programas y su duración en horas cronológicas.</p></div>
+  <a class="btn" href="{% url 'curso_nuevo' %}">+ Nuevo curso</a>
+</div>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Buscar curso">
+  <button class="btn btn-outline">Buscar</button>
+</form>
+<div class="card">
+  <table>
+    <thead><tr><th>Curso</th><th>Horas cronológicas</th><th></th></tr></thead>
+    <tbody>
+    {% for c in cursos %}
+      <tr><td>{{ c.nombre_curso }}</td><td>{{ c.horas_cronologicas }} h</td><td><a href="{% url 'curso_editar' c.pk %}">Editar</a></td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">Sin resultados.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

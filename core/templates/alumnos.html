@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Gestión de alumnos</h1><p class="muted">Los datos personales son visibles solo en este entorno autorizado.</p></div>
+  <a class="btn" href="{% url 'alumno_nuevo' %}">+ Nuevo alumno</a>
+</div>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Buscar por nombre, RUT o correo">
+  <button class="btn btn-outline">Buscar</button>
+</form>
+<div class="card">
+  <table>
+    <thead><tr><th>RUT</th><th>Nombre completo</th><th>Correo</th><th></th></tr></thead>
+    <tbody>
+    {% for a in alumnos %}
+      <tr><td>{{ a.rut }}</td><td>{{ a.nombre_completo }}</td><td>{{ a.correo }}</td><td><a href="{% url 'alumno_editar' a.pk %}">Editar</a></td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">Sin resultados.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
