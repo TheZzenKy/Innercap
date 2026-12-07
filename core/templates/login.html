@@ -2,7 +2,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ingresar · INNERCAP</title>
   <link rel="stylesheet" href="{% static 'css/innercap.css' %}">
 </head>
@@ -14,20 +15,28 @@
     <h2>Tu gestión, clara.<br>Cada logro, respaldado.</h2>
     <p>Una plataforma para organizar alumnos y cursos, emitir diplomas y consultar su validez en un solo lugar.</p>
   </section>
+
   <section class="login-right">
+    <img class="login-logo" src="{% static 'img/logo.png' %}" alt="INNERCAP">
     <h1>Bienvenido a INNERCAP</h1>
     <p class="muted">Ingresa con tu cuenta institucional para gestionar alumnos, cursos y diplomas.</p>
+
     {% if form.errors %}
-      <div class="alert error"><strong>No pudimos iniciar sesión</strong><br>El usuario o la contraseña no coinciden. Revisa tus datos y vuelve a intentarlo.</div>
+      <div class="alert error">
+        <strong>No pudimos iniciar sesión</strong><br>
+        El usuario o la contraseña no coinciden. Revisa tus datos y vuelve a intentarlo.
+      </div>
     {% endif %}
+
     <form method="post">{% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
       <label for="id_username">Usuario o correo electrónico</label>
-      <input id="id_username" name="username" autofocus required>
+      <input id="id_username" name="username" autocomplete="username" autofocus required>
       <label for="id_password">Contraseña</label>
-      <input id="id_password" type="password" name="password" required>
+      <input id="id_password" type="password" name="password" autocomplete="current-password" required>
       <button class="btn block">→ Ingresar</button>
     </form>
+
     <p class="muted">Si no recuerdas tus datos de acceso, contacta a la persona administradora de tu institución.</p>
     <hr>
     <h3>¿Necesitas verificar un certificado?</h3>
