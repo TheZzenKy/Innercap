@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Emitir diploma</h1>
+<p class="muted">Selecciona al alumno y el curso. Revisa la información antes de generar el diploma.</p>
+
+<div class="grid-emit">
+  <div class="card">
+    <h3>Datos del diploma</h3>
+    <form method="get">
+      <label>Alumno</label>
+      <select name="alumno" onchange="this.form.submit()">
+        <option value="">Selecciona un alumno…</option>
+        {% for a in alumnos %}<option value="{{ a.pk }}" {% if alumno.pk == a.pk %}selected{% endif %}>{{ a.nombre_completo }}</option>{% endfor %}
+      </select>
+      <label>Curso</label>
+      <select name="curso" onchange="this.form.submit()">
+        <option value="">Selecciona un curso…</option>
+        {% for c in cursos %}<option value="{{ c.pk }}" {% if curso.pk == c.pk %}selected{% endif %}>{{ c.nombre_curso }}</option>{% endfor %}
+      </select>
+    </form>
+
+    {% if alumno and curso %}
+      <hr>
+      <h4>RESUMEN PARA REVISIÓN</h4>
+      <p class="muted">RUT del destinatario<br><strong style="color:#1f2d33">{{ alumno.rut }}</strong></p>
+      <p class="muted">Horas cronológicas<br><strong style="color:#1f2d33">{{ curso.horas_cronologicas }} horas</strong></p>
+      <p class="muted">Fecha de emisión<br><strong style="color:#1f2d33">{% now "d/m/Y" %}</strong></p>
+      <p class="muted">Folio único<br><strong style="color:#1f2d33">{{ folio }}</strong></p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="alumno" value="{{ alumno.pk }}">
+        <input type="hidden" name="curso" value="{{ curso.pk }}">
+        <button class="btn block">Generar PDF + QR</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div>
+    <h3>Vista previa del diploma</h3>
+    {% if alumno and curso %}
+      <div class="diploma">
+        <p class="muted">Otorga el presente</p>
+        <h2>Diploma de capacitación</h2>
+        <p class="muted">INNERCAP SpA certifica que</p>
+        <p class="nombre">{{ alumno.nombre_completo }}</p>
+        <p class="muted">ha completado satisfactoriamente el programa de capacitación</p>
+        <div class="curso">{{ curso.nombre_curso }}</div>
+        <p class="muted">con una duración de {{ curso.horas_cronologicas }} horas cronológicas.</p>
+        <p><strong>Folio interno: {{ folio }}</strong></p>
+        <p class="muted">El QR con el folio de verificación se genera al emitir.</p>
+      </div>
+    {% else %}
+      <div class="card muted">Selecciona un alumno y un curso para ver la vista previa.</div>
+    {% endif %}
+    <p class="alert" style="margin-top:1rem">La consulta pública muestra solo el emisor y el estado. No identifica al titular ni permite descargar el diploma.</p>
+  </div>
+</div>
+{% endblock %}
