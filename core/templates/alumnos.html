@@ -19,9 +19,11 @@
         <td data-label="Correo">{{ a.correo }}</td>
         <td class="acciones">
           <a href="{% url 'alumno_editar' a.pk %}">Editar</a>
-          <form method="post" action="{% url 'alumno_eliminar' a.pk %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre_completo|escapejs }}? Esta acción no se puede deshacer.')">
+          {% if not a.diploma_set.count or request.user.is_superuser %}
+          <form method="post" action="{% url 'alumno_eliminar' a.pk %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre_completo|escapejs }}?{% if a.diploma_set.count %} También se eliminarán sus {{ a.diploma_set.count }} diploma(s) emitido(s) y sus QR dejarán de funcionar.{% endif %} Esta acción no se puede deshacer.')">
             {% csrf_token %}<button class="link-danger">Eliminar</button>
           </form>
+          {% endif %}
         </td>
       </tr>
     {% empty %}<tr><td colspan="4" class="muted">Sin resultados.</td></tr>{% endfor %}

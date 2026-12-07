@@ -4,7 +4,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import ProtectedError, Q, Sum
+from django.db.models import Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -73,12 +73,19 @@ def _formulario(request, Form, Model, pk, titulo, volver, msg):
 
 
 def _eliminar(request, Model, pk, volver, nombre):
+    """Elimina el registro. Si tiene diplomas, solo el administrador puede,
+    y los diplomas se eliminan junto con él."""
     obj = get_object_or_404(Model, pk=pk)
-    try:
-        obj.delete()
-        messages.success(request, f"{nombre} eliminado.")
-    except ProtectedError:
-        messages.error(request, f"No se puede eliminar: tiene diplomas emitidos asociados.")
+    diplomas = obj.diploma_set.all()
+    n = diplomas.count()
+    if n and not request.user.is_superuser:
+        messages.error(request, f"No se puede eliminar: tiene {n} diploma(s) emitido(s). "
+                                "Solo el administrador puede eliminarlo junto con sus diplomas.")
+        return redirect(volver)
+    diplomas.delete()
+    obj.delete()
+    extra = f" y {n} diploma(s)" if n else ""
+    messages.success(request, f"{nombre} eliminado{extra}.")
     return redirect(volver)
 
 

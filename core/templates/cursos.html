@@ -18,9 +18,11 @@
         <td data-label="Horas">{{ c.horas_cronologicas }} h</td>
         <td class="acciones">
           <a href="{% url 'curso_editar' c.pk %}">Editar</a>
-          <form method="post" action="{% url 'curso_eliminar' c.pk %}" onsubmit="return confirm('¿Eliminar el curso {{ c.nombre_curso|escapejs }}? Esta acción no se puede deshacer.')">
+          {% if not c.diploma_set.count or request.user.is_superuser %}
+          <form method="post" action="{% url 'curso_eliminar' c.pk %}" onsubmit="return confirm('¿Eliminar el curso {{ c.nombre_curso|escapejs }}?{% if c.diploma_set.count %} También se eliminarán sus {{ c.diploma_set.count }} diploma(s) emitido(s) y sus QR dejarán de funcionar.{% endif %} Esta acción no se puede deshacer.')">
             {% csrf_token %}<button class="link-danger">Eliminar</button>
           </form>
+          {% endif %}
         </td>
       </tr>
     {% empty %}<tr><td colspan="3" class="muted">Sin resultados.</td></tr>{% endfor %}
